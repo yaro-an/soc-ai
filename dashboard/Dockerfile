@@ -1,7 +1,7 @@
-FROM node:22-alpine AS build
+FROM node:20-bookworm-slim AS build
 WORKDIR /app
 COPY dashboard/package.json ./
-RUN npm install
+RUN npm install --no-audit --no-fund
 COPY dashboard/ .
 ARG VITE_API_URL=/api
 ENV VITE_API_URL=$VITE_API_URL
