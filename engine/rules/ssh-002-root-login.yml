@@ -1,0 +1,27 @@
+title: Connexion SSH directe du compte root
+id: 77d724a2-69df-5f50-a693-3ddcf94929c0
+status: stable
+description: Détecte une authentification SSH réussie avec le compte root.
+logsource:
+  product: linux
+  service: sshd
+detection:
+  selection:
+    action: login_success
+    user: root
+  condition: selection
+falsepositives:
+- Maintenance exceptionnelle documentée
+level: high
+tags:
+- attack.initial_access
+- attack.t1078
+socai:
+  type: conditions
+  source_type: ssh
+  action: login_success
+  conditions:
+  - field: user
+    operator: equals
+    value: root
+  rule_id: SSH-002

@@ -1,0 +1,26 @@
+title: Attribution de privilèges spéciaux Windows
+id: 51daadf1-1072-57d8-bd29-2389edf2feba
+status: stable
+description: Détecte l'événement Windows 4672.
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4672
+  condition: selection
+falsepositives:
+- Ouverture de session normale d'un compte administrateur
+level: critical
+tags:
+- attack.privilege_escalation
+- attack.t1068
+socai:
+  type: conditions
+  source_type: windows
+  action: event_4672
+  conditions:
+  - field: metadata.event_id
+    operator: equals
+    value: 4672
+  rule_id: WIN-001

@@ -1,0 +1,26 @@
+title: Création de compte Windows
+id: 36e3a922-8e06-5c39-8c29-c15e3ff6c7cb
+status: stable
+description: Détecte l'événement Windows 4720.
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4720
+  condition: selection
+falsepositives:
+- Création de compte validée par le support IT
+level: medium
+tags:
+- attack.persistence
+- attack.t1136.001
+socai:
+  type: conditions
+  source_type: windows
+  action: event_4720
+  conditions:
+  - field: metadata.event_id
+    operator: equals
+    value: 4720
+  rule_id: WIN-002

@@ -1,0 +1,77 @@
+name: soc-ai
+
+x-python-service: &python-service
+  restart: unless-stopped
+  env_file:
+    - .env
+  environment:
+    DB_PATH: /data/socai.db
+    RULES_DIR: /app/engine/rules
+    PYTHONUNBUFFERED: "1"
+  volumes:
+    - socai-data:/data
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+
+services:
+  api:
+    <<: *python-service
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  parser:
+    <<: *python-service
+    build:
+      context: .
+      dockerfile: parser/Dockerfile
+    environment:
+      DB_PATH: /data/socai.db
+      LOG_DIR: /logs
+      POLL_INTERVAL: "1"
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - socai-data:/data
+      - ./logs:/logs
+
+  engine:
+    <<: *python-service
+    build:
+      context: .
+      dockerfile: engine/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+
+  llm-agent:
+    <<: *python-service
+    build:
+      context: .
+      dockerfile: llm_agent/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+      args:
+        VITE_API_URL: /api
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  socai-data:

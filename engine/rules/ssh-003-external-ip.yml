@@ -1,0 +1,27 @@
+title: Connexion SSH depuis une adresse hors périmètre
+id: 5383d148-ebe5-5ad8-95c7-7a497d6791c5
+status: experimental
+description: Détecte une connexion SSH réussie depuis une IP hors des réseaux autorisés.
+logsource:
+  product: linux
+  service: sshd
+detection:
+  selection:
+    action: login_success
+  condition: selection
+falsepositives:
+- Télétravail ou VPN non déclaré
+level: medium
+tags:
+- attack.initial_access
+- attack.t1078
+socai:
+  type: ip_outside
+  source_type: ssh
+  action: login_success
+  field: source_ip
+  allowed_cidrs:
+  - 10.0.0.0/8
+  - 172.16.0.0/12
+  - 192.168.0.0/16
+  rule_id: SSH-003

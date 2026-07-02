@@ -1,0 +1,1 @@
+"""Sigma-compatible detection engine."""

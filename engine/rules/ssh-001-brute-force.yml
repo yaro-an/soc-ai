@@ -1,0 +1,26 @@
+title: Brute Force SSH
+id: 76c8a1b3-66b5-5a73-9a55-f433791e5614
+status: stable
+description: Détecte au moins cinq échecs SSH depuis une même IP en 60 secondes.
+logsource:
+  product: linux
+  service: sshd
+detection:
+  selection:
+    action: login_failed
+  timeframe: 60s
+  condition: selection | count() by source_ip >= 5
+falsepositives:
+- Erreur de mot de passe répétée par un administrateur
+level: high
+tags:
+- attack.credential_access
+- attack.t1110.001
+socai:
+  type: threshold
+  source_type: ssh
+  action: login_failed
+  group_by: source_ip
+  threshold: 5
+  window_seconds: 60
+  rule_id: SSH-001

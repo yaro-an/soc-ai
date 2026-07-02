@@ -1,0 +1,27 @@
+title: Scan de ports rapide
+id: 51d1f30d-5f9f-5763-b906-53107889e9b3
+status: stable
+description: Détecte plus de vingt ports distincts ciblés en cinq secondes depuis
+  la même IP.
+logsource:
+  category: network_connection
+detection:
+  selection:
+    action: connection
+  timeframe: 5s
+  condition: selection | count(dst_port) by source_ip > 20
+falsepositives:
+- Scanner d'inventaire autorisé
+level: high
+tags:
+- attack.reconnaissance
+- attack.t1046
+socai:
+  type: threshold
+  source_type: network
+  action: connection
+  group_by: source_ip
+  distinct_field: metadata.dst_port
+  threshold: 20
+  window_seconds: 5
+  rule_id: NET-001

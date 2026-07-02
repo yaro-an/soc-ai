@@ -1,0 +1,27 @@
+title: Accès suspect à la base SAM
+id: 8023ab3f-c015-5247-96c7-ff970a094b50
+status: experimental
+description: Détecte un accès à un objet contenant System32/config/SAM.
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4663
+    ObjectName|contains: System32\config\SAM
+  condition: selection
+falsepositives:
+- Sauvegarde système ou antivirus
+level: critical
+tags:
+- attack.credential_access
+- attack.t1003.002
+socai:
+  type: conditions
+  source_type: windows
+  action: event_4663
+  conditions:
+  - field: metadata.ObjectName
+    operator: contains
+    value: System32\config\SAM
+  rule_id: WIN-003

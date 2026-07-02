@@ -1,0 +1,28 @@
+title: Tentative de path traversal
+id: d6240073-44d5-50d5-a887-517e05188331
+status: stable
+description: Détecte ../ ou ses variantes encodées dans une requête HTTP.
+logsource:
+  category: webserver
+detection:
+  selection:
+    url|contains:
+    - ../
+    - ..%2f
+    - '%2e%2e%2f'
+  condition: selection
+falsepositives:
+- Scanner de vulnérabilités autorisé
+level: medium
+tags:
+- attack.initial_access
+- attack.t1190
+socai:
+  type: conditions
+  source_type: web
+  action: http_request
+  conditions:
+  - field: metadata.path
+    operator: regex
+    value: (\.\./|\.\.%2f|%2e%2e%2f)
+  rule_id: WEB-002

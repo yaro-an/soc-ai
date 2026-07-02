@@ -1,0 +1,25 @@
+title: Motif d'injection SQL dans une URL
+id: 30e79292-ef17-5bb2-9f4c-dcf267f1b301
+status: stable
+description: Détecte des chaînes fréquemment associées à une injection SQL.
+logsource:
+  category: webserver
+detection:
+  selection:
+    url|re: (?i)(union(?:%20|\s)+select|or(?:%20|\s)+1=1|sleep\()
+  condition: selection
+falsepositives:
+- Tests de sécurité autorisés
+level: high
+tags:
+- attack.initial_access
+- attack.t1190
+socai:
+  type: conditions
+  source_type: web
+  action: http_request
+  conditions:
+  - field: metadata.path
+    operator: regex
+    value: (union(?:%20|\s)+select|or(?:%20|\s)+1(?:=|%3D)1|sleep(?:\(|%28))
+  rule_id: WEB-001

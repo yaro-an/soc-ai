@@ -1,0 +1,29 @@
+title: Scanner HTTP détecté par User-Agent
+id: 623200c9-9ada-538c-ae84-fee90c6150bb
+status: stable
+description: Détecte des outils de scan Web courants.
+logsource:
+  category: webserver
+detection:
+  selection:
+    user_agent|contains:
+    - sqlmap
+    - nikto
+    - nmap
+    - masscan
+  condition: selection
+falsepositives:
+- Audit de sécurité autorisé
+level: low
+tags:
+- attack.reconnaissance
+- attack.t1595.002
+socai:
+  type: conditions
+  source_type: web
+  action: http_request
+  conditions:
+  - field: metadata.user_agent
+    operator: regex
+    value: (sqlmap|nikto|nmap|masscan|acunetix|nessus)
+  rule_id: WEB-003
